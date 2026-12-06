@@ -6,15 +6,26 @@ export const useHomeStore = defineStore("home", {
     tags: [],
     articles: [],
     isLoading: true,
+    loadError: "",
     articlesCount: 0
   }),
   actions: {
     async fetchArticles({ type, filters }) {
       this.isLoading = true;
-      const { data } = await ArticlesService.query(type, filters);
-      this.articles = data.articles;
-      this.articlesCount = data.articlesCount;
-      this.isLoading = false;
+      this.loadError = "";
+      try {
+        const { data } = await ArticlesService.query(type, filters);
+        this.articles = Array.isArray(data.articles)
+          ? data.articles.filter(Boolean)
+          : [];
+        this.articlesCount = data.articlesCount ?? this.articles.length;
+      } catch {
+        this.articles = [];
+        this.articlesCount = 0;
+        this.loadError = "Unable to load articles.";
+      } finally {
+        this.isLoading = false;
+      }
     },
     async fetchTags() {
       const { data } = await TagsService.get();

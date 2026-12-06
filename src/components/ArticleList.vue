@@ -2,19 +2,25 @@
   <div>
     <div v-if="isLoading" class="article-preview">Loading articles...</div>
     <div v-else>
-      <div v-if="articles.length === 0" class="article-preview">
-        No articles are here... yet.
+      <div v-if="loadError" class="article-preview">
+        {{ loadError }}
+        <button type="button" @click="fetchArticles">Try again</button>
       </div>
-      <RwvArticlePreview
-        v-for="(article, index) in articles"
-        :article="article"
-        :key="article.slug + '-' + index"
-      />
-      <VPagination
-        :pages="pages"
-        :current-page="page"
-        @update:currentPage="emitPage"
-      />
+      <template v-else>
+        <div v-if="articles.length === 0" class="article-preview">
+          No articles are here... yet.
+        </div>
+        <RwvArticlePreview
+          v-for="(article, index) in articles"
+          :article="article"
+          :key="article.slug + '-' + index"
+        />
+        <VPagination
+          :pages="pages"
+          :current-page="page"
+          @update:currentPage="emitPage"
+        />
+      </template>
     </div>
   </div>
 </template>
@@ -59,7 +65,8 @@ const props = defineProps({
 const emit = defineEmits(["update:currentPage"]);
 
 const homeStore = useHomeStore();
-const { articlesCount, isLoading, articles } = storeToRefs(homeStore);
+const { articlesCount, isLoading, loadError, articles } =
+  storeToRefs(homeStore);
 
 const page = computed(() => (props.currentPage > 0 ? props.currentPage : 1));
 
